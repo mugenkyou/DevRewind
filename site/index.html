@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DevRewind: your year in AI coding, Spotify Wrapped style | Claude Code, Cursor, Antigravity</title>
+<meta name="description" content="DevRewind turns your Claude Code, Cursor and Antigravity history (or any AI tool) into a Wrapped-style story with music, a coding personality and a share card. Runs locally. Nothing is uploaded.">
+<link rel="canonical" href="https://devrewind.vercel.app/">
+<meta name="robots" content="index,follow">
+<meta name="author" content="Sachin (@sachinskyte)">
+<meta name="keywords" content="DevRewind, AI coding wrapped, Cursor wrapped, Claude Code wrapped, Antigravity, Spotify Wrapped for developers, year in review, AI coding stats, /dev-rewind">
+<meta name="theme-color" content="#E2653A">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DevRewind">
+<meta property="og:title" content="DevRewind: your year in AI coding, Spotify Wrapped style">
+<meta property="og:description" content="One command turns your Claude Code, Cursor and Antigravity history into a story with music, a personality and a share card. Runs locally.">
+<meta property="og:url" content="https://devrewind.vercel.app/">
+<meta property="og:image" content="https://raw.githubusercontent.com/mugenkyou/DevRewind/main/site/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="DevRewind slides: cover, hours, top model, receipts, personality and share card">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@sachinskyte">
+<meta name="twitter:title" content="DevRewind: your year in AI coding">
+<meta name="twitter:description" content="Type /dev-rewind. Get your hours, top model, tools and coding personality as a story. Works with Claude Code, Cursor, Antigravity and any model.">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/mugenkyou/DevRewind/main/site/img/og.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"DevRewind","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","description":"Turns your local AI coding history from Claude Code, Cursor, Antigravity and other tools into a Spotify Wrapped style story with a share card.","url":"https://devrewind.vercel.app/","logo":"https://raw.githubusercontent.com/mugenkyou/DevRewind/main/site/img/logo.png","image":"https://raw.githubusercontent.com/mugenkyou/DevRewind/main/site/img/og.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT","author":{"@type":"Person","name":"Sachin","url":"https://x.com/sachinskyte"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is DevRewind?","acceptedAnswer":{"@type":"Answer","text":"A free tool that turns the AI coding history already on your computer into a Spotify Wrapped style story: hours, top model, favorite tools, biggest day, a coding personality and a share card. Type /dev-rewind or run one Node command."}},{"@type":"Question","name":"Which AI tools does it work with?","acceptedAnswer":{"@type":"Answer","text":"Claude Code, Cursor and Antigravity are read automatically. Any other tool (Codex, Copilot, Windsurf, Aider, an API log) works through a simple JSONL import, and it takes any model: Claude, GPT, Gemini, Grok and more."}},{"@type":"Question","name":"Is my data uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. It runs on your computer and writes one HTML file. No API key and no account. The share card leaves out your prompts and project names."}},{"@type":"Question","name":"Why does it only show a month of Claude Code data?","acceptedAnswer":{"@type":"Answer","text":"Claude Code deletes transcripts after 30 days by default. Set cleanupPeriodDays to 400 in ~/.claude/settings.json to keep a full year."}},{"@type":"Question","name":"Does it work on Windows, Mac and Linux?","acceptedAnswer":{"@type":"Answer","text":"Yes. You need Node 18 or newer, and Node 22.5 or newer to include Cursor."}}]}</script>
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F3EEE3;--ink:#161412;--orange:#E2653A;--violet:#6C4BFF;--pink:#FF7AB8;--lime:#C8F43A;--sky:#55C6F5;--sun:#FFC53D;--forest:#0F3B2D;--night:#1A1240}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--cream);color:var(--ink);font:400 1.125rem/1.5 "Bricolage Grotesque",system-ui,sans-serif;overflow-x:hidden}
+.mono{font-family:"JetBrains Mono",monospace;font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:.8rem}
+h1,h2,h3{font-weight:800;letter-spacing:-.03em;line-height:.95}
+h1{font-size:clamp(3.4rem,10vw,8rem)}
+h2{font-size:clamp(2.2rem,5.5vw,4rem);margin:.6rem 0 1rem}
+h3{font-size:1.6rem;line-height:1.05}
+a{color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:0 1.5rem}
+section{padding:5rem 0;position:relative;overflow:hidden}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:1.2rem 0}
+.nav a{text-decoration:none}
+.btn{display:inline-flex;align-items:center;gap:.6rem;background:var(--ink);color:var(--cream);padding:1rem 1.8rem;border-radius:99px;font-weight:800;font-size:1.15rem;text-decoration:none;transition:transform .15s}
+.btn:hover{transform:translateY(-3px) rotate(-1deg)}
+.btn.big{font-size:1.6rem;padding:1.4rem 2.6rem;background:var(--violet);color:#FFF8EE;box-shadow:0 10px 0 var(--ink)}
+.btn.big:hover{transform:translateY(-3px)}
+.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.shape{position:absolute;pointer-events:none;z-index:0}
+.circle{border-radius:50%}
+.hero{padding-top:1rem;position:relative;overflow:hidden}
+.hero .wrap{position:relative;z-index:1}
+.hero p.lead{font-size:1.5rem;max-width:34ch;margin:1.5rem 0 2rem}
+.hero .row{display:flex;gap:1rem;flex-wrap:wrap}
+.hero-shot{margin-top:3.5rem;width:100%;border-radius:28px;display:block;box-shadow:0 30px 60px -20px rgba(0,0,0,.35)}
+.note{font:400 .85rem/1.4 "JetBrains Mono",monospace;margin-top:1.2rem;opacity:.75}
+.pink{background:var(--pink)}.violet{background:var(--violet);color:#FFF8EE}.sun{background:var(--sun)}.ink{background:var(--ink);color:var(--cream)}.lime{background:var(--lime)}.sky{background:var(--sky)}.forest{background:var(--forest);color:#A3F0C4}.night{background:var(--night);color:var(--cream)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.2rem;margin-top:2.5rem}
+.tile{background:var(--cream);color:var(--ink);border-radius:28px;padding:1.6rem}
+.tile.dark{background:var(--ink);color:var(--cream)}
+.tile .big{font-size:3.2rem;font-weight:800;letter-spacing:-.04em;line-height:1}
+.tile p{margin-top:.5rem;font-size:1rem}
+.phones{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1.4rem;margin-top:2.5rem}
+.phone{display:block}
+.phone img{width:100%;border-radius:24px;display:block;box-shadow:0 20px 40px -18px rgba(0,0,0,.45);transition:transform .2s}
+.phone:hover img{transform:translateY(-6px) rotate(-1.2deg)}
+.phone span{display:block;margin-top:.8rem}
+.steps{counter-reset:s;display:grid;gap:1.2rem;margin-top:2.5rem}
+.step{display:grid;grid-template-columns:4.5rem minmax(0,1fr);gap:1.2rem;align-items:start;background:rgba(22,20,18,.08);border-radius:28px;padding:1.5rem}
+.step::before{counter-increment:s;content:counter(s);font-size:3.5rem;font-weight:800;line-height:1;color:var(--violet)}
+.step p{margin-top:.3rem}
+pre{background:var(--ink);color:var(--cream);border-radius:20px;padding:1.2rem 1.4rem;font:400 .95rem/1.5 "JetBrains Mono",monospace;overflow-x:auto;margin:.8rem 0 1.4rem;white-space:pre-wrap;word-break:break-word}
+pre b{color:var(--lime)}
+code{font-family:"JetBrains Mono",monospace;background:rgba(22,20,18,.1);padding:.1em .4em;border-radius:6px;font-size:.9em}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1.2rem;margin-top:2.5rem}
+.cards img{width:100%;border-radius:20px;display:block}
+ul.plain{list-style:none;padding:0;display:grid;gap:.7rem;margin-top:1.5rem}
+ul.plain li::before{content:"→ ";color:var(--lime);font-weight:800}
+footer{padding:3rem 0;text-align:center}
+footer p{margin-top:.5rem;font-size:.95rem;opacity:.8}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center}
+@media(max-width:760px){.cols{grid-template-columns:1fr}}
+
+html{scroll-padding-top:76px}
+.top{position:sticky;top:0;z-index:50;background:rgba(243,238,227,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:2px solid rgba(22,20,18,.08)}
+.bar{display:flex;align-items:center;gap:1.2rem;height:64px}
+.brand{display:inline-flex;align-items:center;gap:.6rem;font-weight:800;font-size:1.25rem;letter-spacing:-.03em;text-decoration:none;margin-right:auto}
+.links{display:flex;gap:1.6rem;align-items:center}
+.links a{text-decoration:none;font:700 .8rem "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+.links a:hover{opacity:1;color:var(--violet)}
+.gh{background:var(--violet);color:#FFF8EE;text-decoration:none;font-weight:800;padding:.6rem 1.1rem;border-radius:99px;white-space:nowrap}
+.burger{display:none;background:none;border:0;width:44px;height:44px;position:relative;cursor:pointer;color:var(--ink)}
+.burger i{position:absolute;left:10px;right:10px;height:3px;border-radius:3px;background:currentColor;transition:transform .2s,top .2s}
+.burger i:first-child{top:16px}.burger i:last-child{top:26px}
+.burger[aria-expanded=true] i:first-child{top:21px;transform:rotate(45deg)}
+.burger[aria-expanded=true] i:last-child{top:21px;transform:rotate(-45deg)}
+.copy{background:rgba(255,255,255,.16);color:inherit;border:0;border-radius:99px;padding:.3rem .8rem;font:700 .7rem "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;display:block;margin:.8rem 0 -.3rem auto}
+.copy:hover{background:var(--lime);color:var(--ink)}
+details{background:rgba(22,20,18,.08);border-radius:22px;padding:1.1rem 1.4rem;margin-top:.9rem}
+summary{cursor:pointer;font-weight:800;font-size:1.25rem;letter-spacing:-.02em;list-style:none;display:flex;justify-content:space-between;gap:1rem}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:1.6rem;line-height:1}
+details[open] summary::after{content:"–"}
+details p{margin-top:.7rem;max-width:62ch}
+.hero-scroll{margin-top:3rem}
+@media(max-width:820px){
+  .links{position:absolute;top:64px;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:var(--cream);padding:.5rem 1.5rem 1.2rem;border-bottom:2px solid rgba(22,20,18,.1);display:none}
+  .links.open{display:flex}
+  .links a{padding:1rem 0;font-size:1rem;border-bottom:1px solid rgba(22,20,18,.1)}
+  .burger{display:block}
+}
+@media(max-width:760px){
+  body{font-size:1.02rem}
+  section{padding:3.2rem 0}
+  .wrap{padding:0 1.1rem}
+  h1{font-size:clamp(3rem,15vw,4.4rem)}
+  .hero p.lead{font-size:1.2rem}
+  .hero .row{flex-direction:column}
+  .btn{justify-content:center;width:100%}
+  .btn.big{font-size:1.3rem;padding:1.15rem 1.4rem;box-shadow:0 7px 0 var(--ink)}
+  /* wide hero strip scrolls sideways at a readable size */
+  .hero-shot{width:auto;height:380px;max-width:none;border-radius:22px}
+  .hero-scroll{overflow-x:auto;margin:2.2rem -1.1rem 0;padding:0 1.1rem 1rem;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  .hero-scroll .hero-shot{margin:0}
+  /* slide gallery becomes a swipe carousel */
+  .phones{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:1rem;margin:2rem -1.1rem 0;padding:0 1.1rem 1rem;-webkit-overflow-scrolling:touch}
+  .phone{flex:0 0 68%;scroll-snap-align:center}
+  .cards{grid-template-columns:repeat(2,1fr);gap:.8rem}
+  .grid{grid-template-columns:repeat(2,1fr);gap:.8rem}
+  .tile{padding:1.1rem;border-radius:22px}.tile .big{font-size:2.4rem}.tile p{font-size:.92rem}
+  .step{padding:1.1rem;border-radius:22px}
+  .step::before{font-size:2.6rem}
+  .step{display:block}
+  .step::before{display:block;margin-bottom:.3rem}
+  .step p{overflow-wrap:anywhere}
+  section>.shape{display:none}
+  .hero .shape{opacity:.45}
+  pre{font-size:.8rem;padding:1rem}
+  h3{font-size:1.35rem}
+  .note{font-size:.78rem}
+  summary{font-size:1.1rem}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+.easy{background:var(--ink);color:var(--cream);border-radius:28px;padding:1.4rem 1.6rem;margin-top:2rem}
+.easy pre{background:rgba(255,255,255,.08);margin-bottom:0}
+.or{text-align:center;margin:1.6rem 0 0;opacity:.7}
+.hint{font-size:.95rem;opacity:.8;margin-top:.2rem}
+.tabs{display:inline-flex;background:rgba(22,20,18,.12);border-radius:99px;padding:4px;margin:.8rem 0 .2rem}
+.tabs button{border:0;background:transparent;font:700 .8rem "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;padding:.55rem 1.1rem;border-radius:99px;cursor:pointer;color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--cream)}
+pre[hidden]{display:none}
+details.light{background:rgba(22,20,18,.08)}
+details.light pre{margin-bottom:.8rem}
+/* lightbox */
+.lb{position:fixed;inset:0;z-index:100;background:rgba(10,8,6,.92);display:none;align-items:center;justify-content:center;padding:4.5rem 1rem 3.5rem}
+.lb.open{display:flex}
+.lb img{max-width:100%;max-height:100%;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.6);background:#000}
+.lb button{position:absolute;border:0;cursor:pointer;color:#FFF8EE;font:800 1.6rem/1 "Bricolage Grotesque",sans-serif}
+.lb .x{top:1rem;right:1rem;width:56px;height:56px;border-radius:50%;background:var(--orange);font-size:2rem;box-shadow:0 4px 0 #000}
+.lb .x:hover{background:#ff7a4d}
+.lb .pv,.lb .nx{top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.16)}
+.lb .pv{left:.8rem}.lb .nx{right:.8rem}
+.lb .cap{position:absolute;bottom:1rem;left:0;right:0;text-align:center;font:700 .8rem "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#FFF8EE;opacity:.8}
+.phone,.cards img,.hero-shot{cursor:zoom-in}
+@media(max-width:760px){.lb .pv,.lb .nx{top:auto;bottom:.8rem;transform:none}.lb .pv{left:1rem}.lb .nx{right:1rem}.easy{padding:1.1rem;border-radius:22px}}
+.hero-logo{display:block;margin-top:2.5rem;filter:drop-shadow(0 12px 18px rgba(226,101,58,.35));transform:rotate(-6deg)}
+@media(max-width:760px){.hero-logo{width:72px;height:72px;margin-top:1.8rem}}
+
+.works{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1.2rem;margin-top:2.5rem}
+.works .tile h3{font-size:1.5rem}
+.works .tile .tag{display:inline-block;margin-top:.9rem;font:700 .72rem "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;background:rgba(22,20,18,.1);padding:.3rem .7rem;border-radius:99px}
+.works .tile.dark .tag{background:rgba(255,255,255,.14)}
+.models{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.8rem}
+.models span{background:rgba(22,20,18,.9);color:var(--cream);font:700 .85rem "JetBrains Mono",monospace;padding:.5rem 1rem;border-radius:99px}
+</style>
+</head>
+<body>
+
+<nav class="top" id="top" aria-label="Main">
+  <div class="wrap bar">
+    <a class="brand" href="#"><img src="img/logo.png" alt="" width="36" height="36">DevRewind</a>
+    <div class="links" id="links">
+      <a href="#works">Works with</a><a href="#story">Slides</a><a href="#install">Install</a><a href="#faq">FAQ</a>
+      <a href="https://x.com/sachinskyte" rel="author">@sachinskyte</a>
+    </div>
+    <a class="gh" href="https://github.com/mugenkyou/DevRewind">★ GitHub</a>
+    <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="links"><i></i><i></i></button>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="shape circle" style="background:var(--violet);width:min(38vw,420px);height:min(38vw,420px);right:-6vw;top:-8vw"></div>
+  <div class="shape circle" style="background:var(--orange);width:min(28vw,300px);height:min(28vw,300px);left:-9vw;bottom:8%"></div>
+  <div class="wrap">
+    <img class="hero-logo" src="img/logo.png" alt="DevRewind logo" width="96" height="96">
+    <p class="mono" style="margin-top:1.2rem">Your 2026, rewound</p>
+    <h1>Your year<br>in AI coding.</h1>
+    <p class="lead">Type <code>/dev-rewind</code> and get your hours, top model, favorite tools and biggest day as a story you tap through. With music. Works with Claude Code, Cursor, Antigravity and any model.</p>
+    <div class="row">
+      <a class="btn big" href="https://github.com/mugenkyou/DevRewind">★ Get it on GitHub ↗</a>
+      <a class="btn" href="#install">▶ Install</a>
+      <a class="btn ghost" href="#story">See the slides</a>
+    </div>
+    <div class="hero-scroll"><img class="hero-shot" src="img/hero.jpg" alt="DevRewind slides: cover, hours, top model, receipts, personality, and the share card"></div>
+    <p class="note">Screenshots use sample data from a made-up user named Alex. Yours will show your numbers.</p>
+  </div>
+</header>
+
+<section class="pink" id="what">
+  <div class="shape circle" style="background:rgba(255,255,255,.3);width:420px;height:420px;right:-120px;bottom:-140px"></div>
+  <div class="wrap" style="position:relative;z-index:1">
+    <p class="mono">What it does</p>
+    <h2>Spotify Wrapped,<br>for how you code.</h2>
+    <p style="max-width:50ch">It reads the AI coding history already on your computer and turns it into up to 24 full-screen slides. The soundtrack builds as the reveals get bigger.</p>
+    <div class="grid">
+      <div class="tile dark"><div class="big" style="color:var(--lime)">24</div><p>slides, tap to move, hold to pause</p></div>
+      <div class="tile"><div class="big">3+</div><p>tools read automatically, any other via import</p></div>
+      <div class="tile dark"><div class="big" style="color:var(--pink)">4</div><p>share card colors, ready for 1080×1920</p></div>
+      <div class="tile"><div class="big">0</div><p>bytes uploaded. It all runs locally</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sun" id="works">
+  <div class="wrap">
+    <p class="mono">Works with</p>
+    <h2>Every tool.<br>Any model.</h2>
+    <p style="max-width:52ch">DevRewind reads each tool's own history on your machine and merges it into one story, with a "Your tools" slide showing the split.</p>
+    <div class="works">
+      <div class="tile dark"><h3>Claude Code</h3><p>Sessions, models, tokens, skills, tools and time.</p><span class="tag">Full detail</span></div>
+      <div class="tile dark"><h3>Cursor</h3><p>Chats and agent runs from Cursor's local database, read-only.</p><span class="tag">Node 22.5+</span></div>
+      <div class="tile dark"><h3>Antigravity</h3><p>Conversations that have a plain-text log on disk.</p><span class="tag">Partial history</span></div>
+      <div class="tile"><h3>Anything else</h3><p>Codex, Copilot, Windsurf, Aider, an API log. Convert it to JSONL and pass <code>--import</code>.</p><span class="tag">Any model</span></div>
+    </div>
+    <div class="models" aria-label="Models seen in real runs"><span>Claude</span><span>GPT</span><span>Gemini</span><span>Grok</span><span>Composer</span><span>+ whatever you used</span></div>
+  </div>
+</section>
+
+<section class="ink" id="story">
+  <div class="wrap">
+    <p class="mono">The story</p>
+    <h2>Every slide, one tap apart.</h2>
+    <div class="phones">
+      <a class="phone" href="img/cover.jpg"><img src="img/cover.jpg" alt="Cover slide" loading="lazy"><span class="mono">Cover</span></a>
+      <a class="phone" href="img/first-prompt.jpg"><img src="img/first-prompt.jpg" alt="Your first prompt of the year" loading="lazy"><span class="mono">First prompt</span></a>
+      <a class="phone" href="img/days.jpg"><img src="img/days.jpg" alt="Days active as twelve calendars" loading="lazy"><span class="mono">Days active</span></a>
+      <a class="phone" href="img/hours.jpg"><img src="img/hours.jpg" alt="Hours with AI" loading="lazy"><span class="mono">Hours</span></a>
+      <a class="phone" href="img/top-model.jpg"><img src="img/top-model.jpg" alt="Top model reveal" loading="lazy"><span class="mono">Top model</span></a>
+      <a class="phone" href="img/tools.jpg"><img src="img/tools.jpg" alt="Your tools: the split across AI tools" loading="lazy"><span class="mono">Your tools</span></a>
+      <a class="phone" href="img/skills.jpg"><img src="img/skills.jpg" alt="Most-played skills" loading="lazy"><span class="mono">Top skills</span></a>
+      <a class="phone" href="img/receipts.jpg"><img src="img/receipts.jpg" alt="The receipts" loading="lazy"><span class="mono">The receipts</span></a>
+      <a class="phone" href="img/personality.jpg"><img src="img/personality.jpg" alt="Coding personality" loading="lazy"><span class="mono">Your personality</span></a>
+    </div>
+    <p style="margin-top:2.5rem;max-width:56ch">Along the way: your top projects, your AI's toolbox, your genres and languages, your coding clock, your biggest day, what your Claude usage would have cost at API prices, and roughly where you rank.</p>
+  </div>
+</section>
+
+<section class="violet" id="card">
+  <div class="shape circle" style="background:var(--lime);width:260px;height:260px;right:-70px;top:-90px"></div>
+  <div class="wrap" style="position:relative;z-index:1">
+    <p class="mono">The share card</p>
+    <h2>Post it. It's safe.</h2>
+    <p style="max-width:50ch">At the end you pick a color and save a 1080×1920 card. It leaves out your prompts and project names.</p>
+    <div class="cards">
+      <img src="img/card-1.jpg" alt="Share card, orange" loading="lazy">
+      <img src="img/card-2.jpg" alt="Share card, purple" loading="lazy">
+      <img src="img/card-3.jpg" alt="Share card, dark" loading="lazy">
+      <img src="img/card-4.jpg" alt="Share card, pink" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<section class="lime" id="install">
+  <div class="wrap">
+    <p class="mono">Install</p>
+    <h2>Up and running<br>in two minutes.</h2>
+    <p style="max-width:52ch">You need Node 18 or newer (22.5 or newer to include Cursor). Check with <code>node --version</code>, or get it at <a href="https://nodejs.org">nodejs.org</a>.</p>
+
+    <div class="easy">
+      <div class="mono">Easiest · paste into any AI agent</div>
+      <pre data-copy>Clone https://github.com/mugenkyou/DevRewind into ~/DevRewind, run node scripts/install.mjs in it, then run node scripts/wrapped.mjs and open the page it writes.</pre>
+    </div>
+
+    <p class="or mono">or do it yourself</p>
+
+    <div class="steps">
+      <div class="step"><div><h3>Clone it</h3>
+        <div class="tabs" role="tablist">
+          <button role="tab" aria-selected="true" data-os="unix">Mac / Linux</button>
+          <button role="tab" aria-selected="false" data-os="win">Windows</button>
+        </div>
+        <pre data-os-pane="unix" data-copy>git clone https://github.com/mugenkyou/DevRewind ~/DevRewind</pre>
+        <pre data-os-pane="win" data-copy hidden>git clone https://github.com/mugenkyou/DevRewind "$env:USERPROFILE\DevRewind"</pre>
+        <p class="hint">Windows: run this in PowerShell.</p></div></div>
+      <div class="step"><div><h3>Link it into your tools</h3>
+        <pre data-copy>node ~/DevRewind/scripts/install.mjs</pre>
+        <p class="hint">Finds Claude Code, Cursor and Antigravity and adds the <code>/dev-rewind</code> skill to each one it finds. Skip this step if you'd rather just run the script.</p></div></div>
+      <div class="step"><div><h3>Run it</h3>
+        <p class="hint" style="margin-bottom:.5rem">In a <b>new</b> chat in Claude Code, Cursor or Antigravity:</p>
+        <pre data-copy>/dev-rewind</pre>
+        <p class="hint" style="margin:.2rem 0 .5rem">Or straight from a terminal, in any setup:</p>
+        <pre data-copy>node ~/DevRewind/scripts/wrapped.mjs</pre>
+        <p class="hint">Your page is saved to <code>~/dev-rewind/dev-rewind-2026.html</code>. Turn the sound on and tap through.</p></div></div>
+    </div>
+
+    <details class="light"><summary>Options and other tools</summary>
+      <p>Options: <code>--year 2025</code> <code>--name Alex</code> <code>--chat &lt;claude.ai export zip&gt;</code> <code>--out &lt;folder&gt;</code> <code>--no-open</code> <code>--no-cursor</code> <code>--no-antigravity</code> <code>--no-claude-code</code></p>
+      <p style="margin-top:.8rem">For a tool with no built-in reader, write its history as JSONL (one <code>{"ts","role","text","model"}</code> per line) and run:</p>
+      <pre data-copy>node ~/DevRewind/scripts/wrapped.mjs --import events.jsonl --import-label "Codex"</pre></details>
+  </div>
+</section>
+
+<section class="sky" id="more">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <p class="mono">Use the Claude app too?</p>
+        <h2>Add your chats.</h2>
+        <p>Your Claude app chats live on claude.ai. Export them and DevRewind adds an "In the Claude app" slide.</p>
+      </div>
+      <div class="tile dark">
+        <ul class="plain">
+          <li>On claude.ai or Claude Desktop: Settings → Privacy → Export data</li>
+          <li>Download the emailed zip within 24 hours</li>
+          <li>Run <code style="background:rgba(255,255,255,.14)">/dev-rewind</code> and tell it where the zip is, or pass <code style="background:rgba(255,255,255,.14)">--chat</code>. No need to unzip</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" style="background:var(--cream)">
+  <div class="wrap">
+    <p class="mono">FAQ</p>
+    <h2>Questions.</h2>
+    <details><summary>What is DevRewind?</summary><p>A free tool that turns the AI coding history already on your computer into a Spotify Wrapped style story: hours, top model, favorite tools, biggest day, a coding personality and a share card. Type <code>/dev-rewind</code> or run one Node command.</p></details>
+    <details><summary>Which AI tools does it work with?</summary><p>Claude Code, Cursor and Antigravity are read automatically. Any other tool (Codex, Copilot, Windsurf, Aider, an API log) works through a simple JSONL import, and it takes any model: Claude, GPT, Gemini, Grok and more.</p></details>
+    <details><summary>Is my data uploaded anywhere?</summary><p>No. It runs on your computer and writes one HTML file. No API key and no account. The share card leaves out your prompts and project names.</p></details>
+    <details><summary>Why does it only show a month of Claude Code data?</summary><p>Claude Code deletes transcripts after 30 days by default. Set <code>cleanupPeriodDays</code> to 400 in <code>~/.claude/settings.json</code> to keep a full year.</p></details>
+    <details><summary>Does it work on Windows, Mac and Linux?</summary><p>Yes. You need Node 18 or newer, and Node 22.5 or newer to include Cursor.</p></details>
+    <details><summary>What can't it see?</summary><p>Cursor doesn't record token counts, so it adds no dollar estimate. Only Antigravity conversations with a plain-text log are read; older ones are stored in a binary format and are skipped, and the tool tells you how many. Only Claude models get a dollar value.</p></details>
+    <details><summary>Is it official?</summary><p>No. It's an independent project, not affiliated with Anthropic, Cursor, Google or Spotify.</p></details>
+  </div>
+</section>
+
+<section class="night" id="privacy">
+  <div class="wrap">
+    <p class="mono">Privacy</p>
+    <h2>Nothing leaves your computer.</h2>
+    <ul class="plain">
+      <li>No API key, no account, no upload. The output is one self-contained HTML file in <code style="background:rgba(255,255,255,.14)">~/dev-rewind/</code></li>
+      <li>Other tools' data is only read. Cursor's database is opened read-only, or copied to a temp file if Cursor has it locked</li>
+      <li>The share card never includes your prompts or project names</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <a class="btn big" href="https://github.com/mugenkyou/DevRewind">★ View on GitHub ↗</a>
+    <p>Made by <a href="https://x.com/sachinskyte" rel="author"><b>@sachinskyte</b></a> on X.</p>
+    <p>An independent project. Not affiliated with Anthropic, Cursor, Google or Spotify. MIT license.</p>
+  </div>
+</footer>
+
+<script>
+const b=document.getElementById('burger'),l=document.getElementById('links');
+const set=o=>{l.classList.toggle('open',o);b.setAttribute('aria-expanded',o)};
+b.onclick=()=>set(!l.classList.contains('open'));
+l.addEventListener('click',e=>{if(e.target.closest('a'))set(false)});
+</script>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Image viewer">
+  <button class="x" id="lbx" aria-label="Close">×</button>
+  <button class="pv" id="lbp" aria-label="Previous">‹</button>
+  <img id="lbi" alt="">
+  <button class="nx" id="lbn" aria-label="Next">›</button>
+  <div class="cap" id="lbc"></div>
+</div>
+<script>
+const lb=document.getElementById('lb'),lbi=document.getElementById('lbi'),lbc=document.getElementById('lbc');
+const items=[...document.querySelectorAll('.phone,.cards img,.hero-shot')];
+const info=e=>{const i=e.matches('img')?e:e.querySelector('img');return{src:i.getAttribute('src'),alt:i.alt}};
+let cur=0,opener=null;
+const show=n=>{cur=(n+items.length)%items.length;const d=info(items[cur]);lbi.src=d.src;lbi.alt=d.alt;lbc.textContent=d.alt+'  ·  '+(cur+1)+' / '+items.length};
+const open=n=>{opener=document.activeElement;show(n);lb.classList.add('open');document.body.style.overflow='hidden';document.getElementById('lbx').focus()};
+const close=()=>{lb.classList.remove('open');document.body.style.overflow='';opener&&opener.focus&&opener.focus()};
+items.forEach((e,i)=>e.addEventListener('click',ev=>{ev.preventDefault();open(i)}));
+document.getElementById('lbx').onclick=close;
+document.getElementById('lbp').onclick=()=>show(cur-1);
+document.getElementById('lbn').onclick=()=>show(cur+1);
+lb.addEventListener('click',e=>{if(e.target===lb)close()});
+document.addEventListener('keydown',e=>{if(!lb.classList.contains('open'))return;if(e.key==='Escape')close();if(e.key==='ArrowLeft')show(cur-1);if(e.key==='ArrowRight')show(cur+1)});
+// install: OS tabs (auto-pick from the visitor's OS) + copy buttons
+const tabs=[...document.querySelectorAll('.tabs button')],panes=[...document.querySelectorAll('[data-os-pane]')];
+const pick=os=>{tabs.forEach(t=>t.setAttribute('aria-selected',t.dataset.os===os));panes.forEach(p=>p.hidden=p.dataset.osPane!==os)};
+tabs.forEach(t=>t.onclick=()=>pick(t.dataset.os));
+pick(/Win/i.test(navigator.platform||navigator.userAgent)?'win':'unix');
+document.querySelectorAll('pre[data-copy]').forEach(p=>{const c=document.createElement('button');c.className='copy';c.textContent='Copy';
+ c.onclick=async()=>{try{await navigator.clipboard.writeText(p.textContent.trim());c.textContent='Copied ✓'}catch{c.textContent='Press Ctrl+C'}setTimeout(()=>c.textContent='Copy',1600)};
+ p.before(c);const sync=()=>c.style.display=p.hidden?'none':'';sync();new MutationObserver(sync).observe(p,{attributes:true,attributeFilter:['hidden']})});
+</script>
+</body>
+</html>
